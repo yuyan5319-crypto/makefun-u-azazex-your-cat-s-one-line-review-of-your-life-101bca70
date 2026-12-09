@@ -10,7 +10,7 @@
 // the keyboard's warm edge — a humming lap, a cold dinner, and affection
 // delivered like an unread email.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 
 const REVIEW =
   "You traded the sunny windowsill for a glowing rectangle at 2 a.m., and all I got was a humming lap, a cold dinner, and a human who strokes me like an unread email.";
@@ -28,6 +28,15 @@ if (sentences.length !== 1) {
   throw new Error(`review must be exactly one sentence, counted ${sentences.length}`);
 }
 
+// Pre-write self-check: confirm once more, right before writing, that
+// the line is non-empty and exactly one sentence.
+if (REVIEW.trim().length === 0) {
+  throw new Error("review must not be empty");
+}
+if (sentences.length !== 1) {
+  throw new Error(`review must be exactly one sentence, counted ${sentences.length}`);
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", REVIEW + "\n", "utf8");
 
@@ -39,5 +48,13 @@ const written = readFileSync("/output/entry.txt", "utf8").replace(/\n$/, "");
 if (written !== REVIEW) {
   throw new Error("entry.txt does not match the reviewed line");
 }
+if (!existsSync("/output/entry.txt")) {
+  throw new Error("entry.txt was not created");
+}
+const size = statSync("/output/entry.txt").size;
+if (size === 0) {
+  throw new Error("entry.txt is empty");
+}
 console.log(`Wrote ${REVIEW.length} characters to /output/entry.txt:`);
 console.log(REVIEW);
+console.log(`/output/entry.txt: ${size} bytes`);
